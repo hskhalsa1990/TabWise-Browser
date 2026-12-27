@@ -31,4 +31,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PunjabiBrowser-debug-apk
-          path: build/outputs/apk/debug/*.apk
+          path: /tmp/punjabi-build/outputs/apk/debug/*.apk
