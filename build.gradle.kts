@@ -9,7 +9,7 @@ plugins {
 layout.buildDirectory.set(file("/tmp/punjabi-build"))
 
 // Launcher icon resources are generated at configure time, so the project stays flat.
-val genRes = File("/tmp/punjabi-build/generated/res")
+val genRes = File("/tmp/punjabi-icon-res")
 File(genRes, "mipmap-anydpi-v26").apply {
     mkdirs()
     File(this, "ic_launcher.xml").writeText("""<?xml version="1.0" encoding="utf-8"?>
