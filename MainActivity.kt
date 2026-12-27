@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +68,8 @@ private val CardBg = Color(0xFFFDF6EE)
 private val InkColor = Color(0xFF2B2415)
 
 private const val HOME_URL = "https://www.google.com"
+private const val MOBILE_UA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 private const val DESKTOP_UA =
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
@@ -137,18 +140,30 @@ fun captureThumb(view: WebView): ImageBitmap? {
 fun TabWiseLogo(logoSize: Dp = 28.dp) {
     Canvas(modifier = Modifier.size(logoSize)) {
         val w = size.width
-        val h = size.height
         drawRoundRect(
             color = Accent,
             topLeft = Offset.Zero,
             size = size,
             cornerRadius = CornerRadius(w * 0.28f)
         )
-        drawRoundRect(
+        val center = Offset(w / 2f, w / 2f)
+        drawCircle(
             color = Color.White,
-            topLeft = Offset(w * 0.22f, h * 0.3f),
-            size = Size(w * 0.56f, h * 0.4f),
-            cornerRadius = CornerRadius(w * 0.08f)
+            radius = w * 0.3f,
+            center = center,
+            style = Stroke(width = w * 0.08f)
+        )
+        drawLine(
+            color = Color.White,
+            start = Offset(w * 0.2f, w / 2f),
+            end = Offset(w * 0.8f, w / 2f),
+            strokeWidth = w * 0.08f
+        )
+        drawLine(
+            color = Color.White,
+            start = Offset(w / 2f, w * 0.2f),
+            end = Offset(w / 2f, w * 0.8f),
+            strokeWidth = w * 0.08f
         )
     }
 }
@@ -349,7 +364,7 @@ fun BrowserScreen() {
                             menuOpen = false
                             current.desktop = !current.desktop
                             current.webView?.settings?.userAgentString =
-                                if (current.desktop) DESKTOP_UA else null
+                                if (current.desktop) DESKTOP_UA else MOBILE_UA
                             current.webView?.reload()
                         }
                     )
@@ -816,14 +831,15 @@ fun BrowserWebView(
         factory = { context ->
             tab.webView ?: WebView(context).apply {
                 settings.javaScriptEnabled = true
+                CookieManager.getInstance().setAcceptCookie(true)
+                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                settings.userAgentString = if (tab.desktop) DESKTOP_UA else MOBILE_UA
                 if (tab.incognito) {
                     settings.domStorageEnabled = false
                     settings.cacheMode = WebSettings.LOAD_NO_CACHE
                 } else {
                     settings.domStorageEnabled = true
                 }
-                if (tab.desktop) settings.userAgentString = DESKTOP_UA
-
                 setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
                     val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
                     val request = DownloadManager.Request(Uri.parse(url))
