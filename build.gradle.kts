@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.0.20"
 }
 
+// Keep build output outside the project folder so the Kotlin compiler
+// never scans generated files in the root.
+layout.buildDirectory.set(file("/tmp/punjabi-build"))
+
 android {
     namespace = "com.example.punjabibrowser"
     compileSdk = 35
@@ -26,9 +30,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     kotlinOptions {
         jvmTarget = "17"
     }
+
     buildFeatures {
         compose = true
     }

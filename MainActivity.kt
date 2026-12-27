@@ -1,6 +1,5 @@
 package com.example.punjabibrowser
 
-import android.annotation.SuppressLint
 import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -8,37 +7,39 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.item
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.material3.ButtonDefaults
+import java.net.URLEncoder
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,7 +67,8 @@ fun normalizeInput(input: String): String {
     val text = input.trim()
     return when {
         text.startsWith("http://") || text.startsWith("https://") -> text
-        text.contains(" ") || !text.contains(".") -> SEARCH_URL + java.net.URLEncoder.encode(text, "UTF-8")
+        text.contains(" ") || !text.contains(".") ->
+            SEARCH_URL + URLEncoder.encode(text, "UTF-8")
         else -> "https://$text"
     }
 }
@@ -112,10 +114,16 @@ fun BrowserScreen() {
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = { current.webView?.goBack() }, enabled = current.webView?.canGoBack() == true) {
+            TextButton(
+                onClick = { current.webView?.goBack() },
+                enabled = current.webView?.canGoBack() == true
+            ) {
                 Text("Back")
             }
-            TextButton(onClick = { current.webView?.goForward() }, enabled = current.webView?.canGoForward() == true) {
+            TextButton(
+                onClick = { current.webView?.goForward() },
+                enabled = current.webView?.canGoForward() == true
+            ) {
                 Text("Forward")
             }
             TextButton(onClick = { current.webView?.reload() }) {
@@ -139,14 +147,17 @@ fun BrowserScreen() {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             items(tabs.size) { index ->
                 val tab = tabs[index]
                 Button(
                     onClick = { selected = index },
-                    colors = if (index == selected) ButtonDefaults.buttonColors()
-                    else ButtonDefaults.filledTonalButtonColors()
+                    colors = if (index == selected) {
+                        ButtonDefaults.buttonColors()
+                    } else {
+                        ButtonDefaults.filledTonalButtonColors()
+                    }
                 ) {
                     Text(tab.title.take(18).ifBlank { "Tab ${index + 1}" })
                 }
@@ -173,11 +184,15 @@ fun BrowserWebView(tab: BrowserTab, modifier: Modifier = Modifier) {
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            (tab.webView ?: WebView(context).apply {
+            tab.webView ?: WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = false
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean = false
+
                     override fun onPageFinished(view: WebView?, url: String?) {
                         if (url != null) tab.url = url
                         tab.title = view?.title ?: tab.title
@@ -185,7 +200,7 @@ fun BrowserWebView(tab: BrowserTab, modifier: Modifier = Modifier) {
                 }
                 loadUrl(tab.url)
                 tab.webView = this
-            })
+            }
         }
     )
 }
